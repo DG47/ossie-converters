@@ -87,6 +87,8 @@ Snowflake-only properties (`sample_values`, `cortex_search_service`, `is_enum`,
 `filters`, `verified_queries`, and `module_custom_instructions`) are retained in
 `nonportable_extensions`; known unsupported properties such as `tags`, `labels`,
 `access_modifier`, and relationship join types are reported with warnings.
+A relationship with an `asof` or `range` join column is skipped with a
+warning, since an Ossie relationship joins on equality.
 
 Expressions proven to use standard SQL are labelled `ANSI_SQL`. Expressions
 that cannot be verified as portable retain the `SNOWFLAKE` dialect and produce

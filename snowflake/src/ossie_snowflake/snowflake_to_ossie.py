@@ -182,8 +182,9 @@ def _convert_model(snowflake):
     result["datasets"] = datasets
 
     relationships = _mappings(snowflake.get("relationships"), "'relationships'")
+    relationships = [r for r in map(_convert_relationship, relationships) if r]
     if relationships:
-        result["relationships"] = [_convert_relationship(r) for r in relationships]
+        result["relationships"] = relationships
 
     metrics.extend(lifted_metrics)
     if metrics:
@@ -445,7 +446,11 @@ def _convert_named_expr(entry, kind, qualify_with=None, sibling_renames=None):
 
 
 def _convert_relationship(rel):
-    """Converts a Snowflake relationship dict to an Ossie relationship dict."""
+    """Converts a Snowflake relationship dict to an Ossie relationship dict.
+
+    Returns None, with a warning, for an ASOF or range relationship: an Ossie
+    relationship is an equi-join, so its column pairs cannot carry those matches.
+    """
     name = rel.get("name")
     if _is_blank(name):
         raise SnowflakeConversionError(
@@ -488,6 +493,14 @@ def _convert_relationship(rel):
             f"Relationship '{name}': 'relationship_columns' must give at least one "
             "pair of left_column and right_column"
         )
+
+    join_types = sorted({str(c["type"]) for c in columns if c.get("type")})
+    if join_types:
+        warnings.warn(
+            f"Skipping relationship '{name}': {', '.join(join_types)} join columns "
+            "have no Ossie counterpart; Ossie relationships join on equality"
+        )
+        return None
 
     result = {
         "name": name,
