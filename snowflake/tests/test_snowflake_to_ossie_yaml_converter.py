@@ -817,6 +817,33 @@ class TestConvertRelationship:
         with pytest.raises(SnowflakeConversionError, match="at least one"):
             _convert_relationship(self._rel(relationship_columns=columns))
 
+    @pytest.mark.parametrize(
+        "pair",
+        [
+            {"left_column": "ordered_at", "right_column": "start_date", "type": "asof"},
+            {
+                "left_column": "ordered_at",
+                "right_column": "start_date",
+                "type": "range",
+                "right_range": {"start_column": "start_date", "end_column": "end_date"},
+            },
+        ],
+    )
+    def test_an_asof_or_range_join_is_skipped(self, pair):
+        model = _minimal_snowflake(
+            relationships=[
+                self._rel(
+                    relationship_columns=[
+                        {"left_column": "customer_id", "right_column": "id"},
+                        pair,
+                    ]
+                )
+            ]
+        )
+        with pytest.warns(UserWarning, match=f"Skipping relationship 'r': {pair['type']}"):
+            result = _convert(model)
+        assert "relationships" not in result
+
 
 # ---------------------------------------------------------------------------
 # portability -- what may be labelled ANSI_SQL for the other spokes to read

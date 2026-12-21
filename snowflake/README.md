@@ -129,7 +129,9 @@ On import, table-scoped metrics are lifted to model scope and their column
 references are qualified with the source table name. Metrics with duplicate
 names after lifting produce a warning. Legacy Snowflake `join_type` and
 `relationship_type` annotations are currently dropped with a warning; the
-importer does not translate them into Ossie cardinality.
+importer does not translate them into Ossie cardinality. A relationship with an
+`asof` or `range` join column is skipped with a warning, since an Ossie
+relationship joins on equality.
 
 ### Relationship cardinality
 
