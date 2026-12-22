@@ -856,6 +856,9 @@ class TestPortableSql:
     def test_snowflake_scale_argument_is_not_portable(self, name):
         assert is_portable_sql(f"{name}(amount, 2)") is False
 
+    def test_snowflake_rounding_mode_argument_is_not_portable(self):
+        assert is_portable_sql("ROUND(amount, 2, 'HALF_TO_EVEN')") is False
+
     @pytest.mark.parametrize(
         "expr", ["CEIL(amount)", "CEIL(ROUND(amount, 2))"]
     )

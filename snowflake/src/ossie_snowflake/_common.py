@@ -319,6 +319,10 @@ def _call_is_portable(name, args):
     has_multiple_args = any(t.token_type is TokenType.COMMA for t in top_level)
     if name in _SCALE_FUNCTIONS:
         return not has_multiple_args
+    if name == "ROUND":
+        # Snowflake also accepts a rounding mode as a third argument,
+        # `ROUND(x, 2, 'HALF_TO_EVEN')`.
+        return sum(t.token_type is TokenType.COMMA for t in top_level) < 2
     if name == "POSITION":
         # Standard SQL is `POSITION(a IN b)`; Snowflake also accepts the comma
         # form `POSITION(a, b)`.
